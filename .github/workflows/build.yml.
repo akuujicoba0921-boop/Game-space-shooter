@@ -1,0 +1,45 @@
+
+name: Build Galaxy Strike Infinity
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+      - master
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build Godot Game
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Setup Godot 4
+        uses: chickensoft-games/setup-godot@v2
+        with:
+          version: 4.3.0
+          use-dotnet: false
+
+      - name: Import Game Assets
+        run: godot --headless --editor --path . --quit
+
+      - name: Build Linux Game
+        run: |
+          mkdir -p build
+          godot --headless --path . \
+            --export-release "Linux" \
+            build/GalaxyStrikeInfinity.x86_64
+
+      - name: Upload Game Build
+        uses: actions/upload-artifact@v4
+        with:
+          name: Galaxy-Strike-Infinity
+          path: build/
+          if-no-files-found: error
+          retention-days: 14
